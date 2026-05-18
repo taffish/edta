@@ -21,7 +21,7 @@ taf install edta
 Install the exact release:
 
 ```sh
-taf install edta 2.3.0-r1
+taf install edta 2.3.0-r2
 ```
 
 For local testing before the app is published to the public index:
@@ -164,9 +164,9 @@ CDS files in or under the current working directory.
 ```text
 name: edta
 command: taf-edta
-version: 2.3.0-r1
+version: 2.3.0-r2
 kind: tool
-image: ghcr.io/taffish/edta:2.3.0-r1
+image: ghcr.io/taffish/edta:2.3.0-r2
 ```
 
 ## Container
@@ -210,17 +210,17 @@ linux/amd64
 ```
 
 The BioContainers tag is a single linux/amd64 manifest, not a native
-multi-architecture image. On arm64 machines such as Apple Silicon Macs, Docker
-can run it through amd64 emulation:
+multi-architecture image. For Docker and Podman, `src/main.taf` declares
+`--platform linux/amd64`, so arm64 machines such as Apple Silicon Macs can run
+it through normal amd64 emulation:
 
 ```sh
-DOCKER_DEFAULT_PLATFORM=linux/amd64 TAFFISH_CONTAINER_BACKEND=docker \
+TAFFISH_CONTAINER_BACKEND=docker \
   taf-edta EDTA.pl --check_dependencies
 ```
 
-This does not mean the image contains a native arm64 build. Podman or
-Apptainer on arm64 may require separate amd64 compatibility support or may
-reject an amd64-only image.
+This does not mean the image contains a native arm64 build. Apptainer
+compatibility depends on the host and site configuration.
 
 ## Smoke Checks
 
@@ -279,10 +279,10 @@ Useful checks before publishing:
 ```sh
 taf check
 taf publish --release --dry-run
-docker build --platform linux/amd64 -t ghcr.io/taffish/edta:2.3.0-r1 -f docker/Dockerfile .
-docker run --rm --platform linux/amd64 ghcr.io/taffish/edta:2.3.0-r1 EDTA.pl --check_dependencies
-docker run --rm --platform linux/amd64 ghcr.io/taffish/edta:2.3.0-r1 EDTA_raw.pl -h
-docker run --rm --platform linux/amd64 ghcr.io/taffish/edta:2.3.0-r1 panEDTA.sh
+docker build --platform linux/amd64 -t ghcr.io/taffish/edta:2.3.0-r2 -f docker/Dockerfile .
+docker run --rm --platform linux/amd64 ghcr.io/taffish/edta:2.3.0-r2 EDTA.pl --check_dependencies
+docker run --rm --platform linux/amd64 ghcr.io/taffish/edta:2.3.0-r2 EDTA_raw.pl -h
+docker run --rm --platform linux/amd64 ghcr.io/taffish/edta:2.3.0-r2 panEDTA.sh
 ```
 
 The repository wrapper files are licensed under Apache-2.0. Upstream EDTA is

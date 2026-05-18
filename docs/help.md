@@ -1,4 +1,4 @@
-taf-edta 2.3.0-r1
+taf-edta 2.3.0-r2
 
 TAFFISH wrapper for EDTA, the Extensive de novo TE Annotator. EDTA builds
 high-quality transposable element libraries and can annotate repeats across a
@@ -78,14 +78,13 @@ Notes:
     Perl modules.
   - The image is large because EDTA is a full repeat-annotation pipeline with
     many frozen third-party tools and runtime data.
-  - This release is native linux/amd64 only. On arm64 machines such as Apple
-    Silicon Macs, Docker can run the amd64 image through emulation:
-      DOCKER_DEFAULT_PLATFORM=linux/amd64 TAFFISH_CONTAINER_BACKEND=docker taf-edta EDTA.pl --check_dependencies
-    This is not native arm64 support; Podman or Apptainer on arm64 may require
-    separate amd64 compatibility support.
+  - This release is native linux/amd64 only. Docker and Podman runs embed
+    --platform linux/amd64 in src/main.taf, so arm64 hosts can use amd64
+    emulation without setting a global platform variable. This is not native
+    arm64 support.
 
 Container:
-  image: ghcr.io/taffish/edta:2.3.0-r1
+  image: ghcr.io/taffish/edta:2.3.0-r2
   base:  quay.io/biocontainers/edta:2.3.0--hdfd78af_0
   supported backends: apptainer, podman, docker
   supported platforms: linux/amd64

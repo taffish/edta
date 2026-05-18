@@ -2,7 +2,7 @@
 name = "edta"
 kind = "tool"
 version = "2.3.0"
-release = 1
+release = 2
 license = "Apache-2.0"
 main = "src/main.taf"
 
@@ -23,7 +23,7 @@ keywords = ["edta", "panedta", "transposable-elements", "repeatmasker", "repeatm
 description = "Extensive de novo TE Annotator for constructing high-quality transposable element libraries and genome repeat annotations."
 
 [container]
-image = "ghcr.io/taffish/edta:2.3.0-r1"
+image = "ghcr.io/taffish/edta:2.3.0-r2"
 dockerfile = "docker/Dockerfile"
 build_platforms = "linux/amd64"
 
