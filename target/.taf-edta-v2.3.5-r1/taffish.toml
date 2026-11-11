@@ -1,0 +1,49 @@
+[package]
+name = "edta"
+kind = "tool"
+version = "2.3.5"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/edta"
+
+[command]
+name = "taf-edta"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/edta:2.3.5-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64"
+
+[meta]
+domain = "bio"
+categories = ["genomics", "repeat-annotation", "transposable-elements", "annotation", "pangenome"]
+keywords = ["edta", "panedta", "transposable-elements", "repeatmasker", "repeatmodeler", "ltr-retriever", "tir-learner", "helitronscanner", "te-annotation", "repeat-library"]
+description = "Extensive de novo TE Annotator for constructing high-quality transposable element libraries and genome repeat annotations."
+
+[upstream]
+type = "github"
+repo = "oushujun/EDTA"
+homepage = "https://github.com/oushujun/EDTA"
+manual = "https://github.com/oushujun/EDTA/wiki"
+release_url = "https://github.com/oushujun/EDTA/releases/tag/v2.3.5"
+downloads = "https://codeload.github.com/oushujun/EDTA/tar.gz/1863b320bd4a219ed21249fa1e7a2ed9b0446487"
+version = "2.3.5"
+license = "GPL-3.0-only"
+citation = "Ou et al. 2019; Ou et al. 2024 for panEDTA"
+doi = "10.1186/s13059-019-1905-y"
+pmid = "31843001"
+watch = "tags"
+strip_prefix = "v"
+
+[smoke]
+backend = "docker"
+timeout = 300
+exist = ["EDTA.pl", "EDTA_raw.pl", "EDTA_processK.pl", "lib-test.py", "panEDTA.sh", "TE_sankey_plotter.py", "RepeatMasker", "RepeatModeler", "BuildDatabase", "LTR_retriever", "LTR_FINDER_parallel", "LTR_HARVEST_parallel", "TIR-Learner", "HelitronScanner", "AnnoSINE_v2", "TEsorter", "makeblastdb", "blastn", "blastx", "gt", "grfmite-rs", "trf", "mdust", "cd-hit-est", "samtools", "bedtools", "Rscript", "python3", "perl", "java", "edta-smoke.py"]
+test = ["edta-smoke.py identity", "edta-smoke.py dependencies", "edta-smoke.py resources", "edta-smoke.py evaluation", "edta-smoke.py plot"]

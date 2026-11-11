@@ -1,97 +1,75 @@
-taf-edta 2.3.0-r2
-
-TAFFISH wrapper for EDTA, the Extensive de novo TE Annotator. EDTA builds
-high-quality transposable element libraries and can annotate repeats across a
-genome. This app packages the BioContainers EDTA 2.3.0 environment.
+taf-edta 2.3.5-r1
 
 Usage:
   taf-edta [TAF-APP-OPTION]
   taf-edta [COMMAND] [ARGS...]
   taf-edta -- [EDTA.PL-OPTION] [EDTA.PL-ARGS...]
 
-TAF app options:
-  -h, --help       Show this help text
-  -v, --version    Show package and command version
-  --compile        Print generated shell code instead of running it
-  --               Stop parsing TAFFISH wrapper options
+Wrapper options:
+  -h, --help       Show this usage help
+  -v, --version    Show wrapper version
+  --compile        Print generated shell code
+  --               Pass option-leading arguments to EDTA.pl
 
-Recommended EDTA command:
+Start:
   taf-edta EDTA.pl -h
   taf-edta EDTA.pl --check_dependencies
-  taf-edta EDTA.pl --genome genome.fa --threads 10
-  taf-edta EDTA.pl --genome genome.fa --cds genome.cds.fa --curatedlib curated.fa --exclude exclude.bed --overwrite 1 --sensitive 1 --anno 1 --threads 10
+  taf-edta EDTA.pl --genome genome.fa --threads 4
+  taf-edta -- --genome genome.fa --threads 4
 
-Default-command option passthrough:
-  taf-edta -- -h
-  taf-edta -- --check_dependencies
-  taf-edta -- --genome genome.fa --threads 10
+Full annotation:
+  taf-edta EDTA.pl --genome genome.fa --cds genome.cds.fa --curatedlib curated.fa --exclude exclude.bed --sensitive 1 --anno 1 --evaluate 1 --threads 4
 
-EDTA helper commands:
-  taf-edta EDTA_raw.pl -h
-  taf-edta EDTA_raw.pl --genome genome.fa --type ltr --threads 10
-  taf-edta EDTA_processK.pl -h
-  taf-edta lib-test.pl -h
-  taf-edta panEDTA.sh
-  taf-edta panEDTA.sh -g genome_list.txt -c cds.fa -t 10
-
-Bundled runtime tools:
-  taf-edta RepeatMasker -h
-  taf-edta RepeatModeler -h
-  taf-edta BuildDatabase -h
-  taf-edta LTR_retriever -h
-  taf-edta TEsorter -h
-  taf-edta makeblastdb -version
-  taf-edta samtools --version
-  taf-edta Rscript --version
-  taf-edta python3 --version
-
-Core EDTA inputs:
-  --genome      Genome FASTA. Required for EDTA.pl.
-  --species     Rice, Maize, or others. Default: others.
-  --cds         Coding sequence FASTA used to purge gene sequences.
-  --curatedlib  Curated TE library trusted by EDTA.
-  --rmlib       RepeatModeler classified library.
-  --sensitive   Use RepeatModeler to recover additional TEs.
-  --anno        Perform whole-genome TE annotation after library construction.
-  --exclude     BED regions to exclude from masking output.
-  --threads/-t  Number of threads.
+Inputs and recovery:
+  Run in a writable project directory with plain filenames. Upstream shell
+  commands do not reliably support spaces or metacharacters, even when quoted.
+  Copy genome/CDS/BED inputs into the project. Keep sufficient disk space for
+  intermediates. Keep failed-run intermediates; for non-MAKER annotation, rerun
+  unchanged inputs with --maker 0 --overwrite 0 to reuse completed modules.
+  --anno 1 enables genome annotation; --evaluate defaults to 1.
+  MAKER warning: never use --maker 1 with --overwrite 0 (also the default).
+  Upstream 2.3.5 can silently replace the MAKER-specific mask on resume.
+  For MAKER output/recovery, keep the old run and use a new empty directory,
+  fresh input copies and explicit --anno 1 --maker 1 --overwrite 1.
 
 Common outputs:
-  genome.fa.mod.EDTA.TElib.fa       Final non-redundant TE library
-  genome.fa.mod.EDTA.intact.gff3    Structurally intact TE annotation
-  genome.fa.mod.EDTA.TEanno.gff3    Whole-genome TE annotation, with --anno 1
-  genome.fa.mod.EDTA.TEanno.sum     Whole-genome TE annotation summary
-  genome.fa.mod.MAKER.masked        Low-threshold masked genome, with --anno 1
+  genome.fa.mod.EDTA.TElib.fa       TE library
+  genome.fa.mod.EDTA.intact.gff3    Structurally intact elements
+  genome.fa.mod.EDTA.TEanno.gff3    Genome annotation (--anno 1)
+  genome.fa.mod.EDTA.TEanno.sum     Class summary (--anno 1)
+  genome.fa.mod.MAKER.masked        Masked genome (--anno 1 --maker 1)
 
-Notes:
-  - taf-edta --help and taf-edta --version are handled by the TAFFISH
-    wrapper. Use taf-edta EDTA.pl -h or taf-edta -- -h for upstream EDTA help.
-  - EDTA is path-sensitive. Run from the working directory containing your
-    input files, and prefer plain local filenames such as genome.fa instead of
-    absolute paths or symlinks.
-  - EDTA performs substantial I/O. Use a fast local working directory for real
-    genomes.
-  - The app keeps the full BioContainers/Bioconda dependency set: RepeatMasker,
-    RepeatModeler, BLAST+, LTR_retriever, LTR_FINDER_parallel,
-    LTR_HARVEST_parallel, TIR-Learner, HelitronScanner, AnnoSINE, TEsorter,
-    GenomeTools, TRF, GRF, CD-HIT, SAMtools, BEDTools, R, Python, Java, and
-    Perl modules.
-  - The image is large because EDTA is a full repeat-annotation pipeline with
-    many frozen third-party tools and runtime data.
-  - This release is native linux/amd64 only. Docker and Podman runs embed
-    --platform linux/amd64 in src/main.taf, so arm64 hosts can use amd64
-    emulation without setting a global platform variable. This is not native
-    arm64 support.
+Helpers:
+  taf-edta EDTA_raw.pl -h
+  taf-edta EDTA_processK.pl -h
+  taf-edta panEDTA.sh
+  taf-edta panEDTA.sh -g genome_list.txt -c genome.cds.fa -t 4
+  taf-edta lib-test.py --help
+  taf-edta lib-test.py --genome genome.fa --test query.out --reference reference.out --extended_report
+  taf-edta TE_sankey_plotter.py --query query.out --reference reference.out --genome_length genome.lengths.tsv --output_dir plots
 
-Container:
-  image: ghcr.io/taffish/edta:2.3.0-r2
-  base:  quay.io/biocontainers/edta:2.3.0--hdfd78af_0
-  supported backends: apptainer, podman, docker
-  supported platforms: linux/amd64
+  panEDTA without arguments prints help and returns 1.
+  lib-test needs RepeatMasker class/family column 11; it may index the genome,
+  so use a writable local copy. genome.lengths.tsv has name and length columns.
+  Open the plotter's HTML in a host browser and PDFs in a PDF reader.
+  No server, port or GPU setup is required.
 
-Upstream:
-  project: EDTA
-  repo:    https://github.com/oushujun/EDTA
-  wiki:    https://github.com/oushujun/EDTA/wiki
-  license: GPL-3.0-only
-  citation: Ou et al. 2019, doi:10.1186/s13059-019-1905-y, PMID:31843001
+Backends:
+  TAFFISH_CONTAINER_BACKEND=docker taf-edta EDTA.pl --check_dependencies
+  TAFFISH_CONTAINER_BACKEND=podman taf-edta EDTA.pl --check_dependencies
+  TAFFISH_CONTAINER_BACKEND=apptainer taf-edta EDTA.pl --check_dependencies
+
+Shared resources:
+  Fixed reference data and CPU models are already shared through the image;
+  no per-user download/installer is needed. For an admin-prepared curated FASTA,
+  make the host directory readable/traversable, keep it versioned and read-only.
+  Each user writes outputs in their own project. Example for all three backends:
+
+  TAFFISH_CONTAINER_BACKEND=docker TAFFISH_DOCKER_RUN_ARGS='-v /srv/taffish/edta/references/v1:/reference:ro' taf-edta EDTA.pl --genome genome.fa --curatedlib /reference/curated.fa --threads 4
+  TAFFISH_CONTAINER_BACKEND=podman TAFFISH_PODMAN_RUN_ARGS='-v /srv/taffish/edta/references/v1:/reference:ro' taf-edta EDTA.pl --genome genome.fa --curatedlib /reference/curated.fa --threads 4
+  TAFFISH_CONTAINER_BACKEND=apptainer TAFFISH_APPTAINER_RUN_ARGS='--bind /srv/taffish/edta/references/v1:/reference:ro' taf-edta EDTA.pl --genome genome.fa --curatedlib /reference/curated.fa --threads 4
+
+  The host directory must exist; validate FASTA/checksums before using it.
+  No external database is auto-downloaded. Native platform: linux/amd64 only.
+  Docker/Podman request amd64 explicitly; ARM hosts require engine emulation.
+  See README for version changes, source identity, resource licenses and scope.

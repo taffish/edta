@@ -1,0 +1,6 @@
+{
+  "artifact": "taf-edta-v2.3.5-r1",
+  "schema": "taffish.build/v1",
+  "source_sha256": "e1b4d90f12e51825dfa4ff5a0695da01d38a0baec7466a20e4f98e873a62a0c5",
+  "wrapper_sha256": "ca868405589ce4f5b751ba12da3573022684e862e36b2d4d798720f0719ce2e7"
+}
