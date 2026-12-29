@@ -1,19 +1,39 @@
-# taf-edta
+# EDTA
 
-[EDTA](https://github.com/oushujun/EDTA) constructs transposable-element libraries
-and genome repeat annotations. This candidate packages **EDTA 2.3.5-r1** from
-the fixed official source, with a separately locked CPU runtime.
+EDTA builds transposable element libraries and annotates repeats in genome assemblies.
 
-| Package | Identity |
-| --- | --- |
-| Kind / command | tool / `taf-edta` |
-| Version / platform | 2.3.5-r1 / linux/amd64 |
-| Image | `ghcr.io/taffish/edta:2.3.5-r1` |
-| Wrapper / upstream license | Apache-2.0 / GPL-3.0-only |
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-## Install and start
+**TAFFISH Tool** · `edta` · `2.3.5-r1` · [Upstream](https://github.com/oushujun/EDTA) · [TAFFISH Hub](https://taffish.github.io/en/apps/edta/2.3.5-r1/)
 
-After this version is published to the Hub:
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
+
+## Installation
+
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`.
+
+```sh
+taf update
+taf install edta 2.3.5-r1
+```
+
+## Quick Start
+
+Place the genome FASTA `genome.fa` in a fresh writable directory. Use simple paths without spaces or shell metacharacters.
+
+```sh
+taf-edta-v2.3.5-r1 EDTA.pl --genome genome.fa --threads 4
+```
+
+Check `genome.fa.mod.EDTA.TElib.fa` for the repeat library and `genome.fa.mod.EDTA.intact.gff3` for intact elements.
+
+## Usage
+
+### Install and start
+
+Install this release from TAFFISH Hub:
 
 ```sh
 taf update
@@ -22,7 +42,7 @@ taf-edta --help
 taf-edta EDTA.pl -h
 ```
 
-For an unpublished local checkout, use `taf install --from .`. App help and
+For a local source checkout, use `taf install --from .`. App help and
 `--version` describe the wrapper; `taf-edta EDTA.pl -h` describes EDTA.
 The app is command-mode: name an executable explicitly, or use
 `taf-edta -- --genome genome.fa --threads 4` for the default `EDTA.pl`.
@@ -45,38 +65,7 @@ run. Copy the genome/CDS/BED into the project directory. Reserve ample local
 disk space and RAM for intermediates; the tiny validation example is not a
 production resource estimate. No network is needed for the installed toolchain.
 
-## Outputs and resume
-
-Common outputs, relative to the input genome basename:
-
-| File | Purpose |
-| --- | --- |
-| `genome.fa.mod.EDTA.TElib.fa` | Non-redundant TE library |
-| `genome.fa.mod.EDTA.intact.gff3` | Structurally intact TE annotation |
-| `genome.fa.mod.EDTA.TEanno.gff3` | Whole-genome annotation, with `--anno 1` |
-| `genome.fa.mod.EDTA.TEanno.sum` | Whole-genome class summary |
-| `genome.fa.mod.MAKER.masked` | Additional masked genome, only with `--maker 1 --anno 1` |
-
-Keep intermediate directories if interrupted. For ordinary annotation **without
-MAKER output**, resolve the logged error and rerun unchanged inputs with
-`--maker 0 --overwrite 0` to reuse completed modules. Resume may repeat
-post-processing; it is not a promise of byte-identical intermediate files.
-Do not equate a cached result with validation of changed inputs.
-
-**EDTA 2.3.5 upstream limitation: do not combine `--maker 1` with
-`--overwrite 0`, including its implicit default.** On a completed run, the
-upstream script can replace the existing MAKER-specific masked genome with the
-ordinary annotation mask. The command can still exit successfully. This package
-preserves the official script unchanged; this combination is not supported.
-To produce or recover MAKER output, preserve the old run and start a **new,
-empty project directory** with fresh input copies and explicit
-`--anno 1 --maker 1 --overwrite 1`. Do not reuse the old output directory or
-trust a MAKER file from an affected resume; retain it only as diagnostic evidence.
-
-A lack of detected elements can be biological or technical; inspect logs before
-using upstream `--force 1`. The wrapper does not silently ignore failed stages.
-
-## Helpers and offline plots
+### Helpers and offline plots
 
 ```sh
 taf-edta EDTA_raw.pl -h
@@ -110,7 +99,147 @@ shell metacharacters. A quoted path can reach Python correctly and still fail
 in its internal bedtools shell commands. Use a simple project directory and
 filenames; this package does not patch the upstream script.
 
-## Backends and shared references
+### Changes from 2.3.0-r2
+
+- Official 2.3.5 source replaces the old 2.3.0 BioContainers image. Scientific
+  source files remain byte-identical to the fixed official archive.
+- TIR-Learner 4.07 uses the bundled CPU model and `grfmite-rs`; the old
+  `grf-main` interface is no longer advertised.
+- `lib-test.py` replaces `lib-test.pl`; consult its new long-option help.
+- Annotation evaluation defaults to 1 when annotation is requested.
+  MAKER masking now defaults to 0; explicitly request `--maker 1`.
+- Rice 7.0.1/MTEC2026 references and native Sankey/heatmap/spider plotting
+  are included. EDTA's optional `install_ProcessRepeats.sh` patch is not applied.
+- This remains a runtime image. Compilers, development sysroots and static
+  archives pulled in by R packaging are removed after notices are retained;
+  compiling new R/Python extensions in the image is not supported.
+
+### TAFFISH help
+
+```sh
+taf-edta-v2.3.5-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/edta/2.3.5-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Outputs and resume
+
+Common outputs, relative to the input genome basename:
+
+| File | Purpose |
+| --- | --- |
+| `genome.fa.mod.EDTA.TElib.fa` | Non-redundant TE library |
+| `genome.fa.mod.EDTA.intact.gff3` | Structurally intact TE annotation |
+| `genome.fa.mod.EDTA.TEanno.gff3` | Whole-genome annotation, with `--anno 1` |
+| `genome.fa.mod.EDTA.TEanno.sum` | Whole-genome class summary |
+| `genome.fa.mod.MAKER.masked` | Additional masked genome, only with `--maker 1 --anno 1` |
+
+Keep intermediate directories if interrupted. For ordinary annotation **without
+MAKER output**, resolve the logged error and rerun unchanged inputs with
+`--maker 0 --overwrite 0` to reuse completed modules. Resume may repeat
+post-processing; it is not a promise of byte-identical intermediate files.
+Do not equate a cached result with validation of changed inputs.
+
+**EDTA 2.3.5 upstream limitation: do not combine `--maker 1` with
+`--overwrite 0`, including its implicit default.** On a completed run, the
+upstream script can replace the existing MAKER-specific masked genome with the
+ordinary annotation mask. The command can still exit successfully. This package
+preserves the official script unchanged; this combination is not supported.
+To produce or recover MAKER output, preserve the old run and start a **new,
+empty project directory** with fresh input copies and explicit
+`--anno 1 --maker 1 --overwrite 1`. Do not reuse the old output directory or
+trust a MAKER file from an affected resume; retain it only as diagnostic evidence.
+
+A lack of detected elements can be biological or technical; inspect logs before
+using upstream `--force 1`. The wrapper does not silently ignore failed stages.
+
+## Technical Details
+
+Release: [v2.3.5-r1](https://github.com/taffish/edta/tree/v2.3.5-r1) · [Package manifest](https://github.com/taffish/edta/blob/4c3905a1a9e4b21b62337404fc56a853485b47e3/taffish.toml) · Image: `ghcr.io/taffish/edta:2.3.5-r1`
+
+<details>
+<summary>Package overview</summary>
+
+[EDTA](https://github.com/oushujun/EDTA) constructs transposable-element libraries
+and genome repeat annotations. This release packages **EDTA 2.3.5-r1** from
+the fixed official source, with a separately locked CPU runtime.
+
+| Package | Identity |
+| --- | --- |
+| Kind / command | tool / `taf-edta` |
+| Version / platform | 2.3.5-r1 / linux/amd64 |
+| Image | `ghcr.io/taffish/edta:2.3.5-r1` |
+| Wrapper / upstream license | Apache-2.0 / GPL-3.0-only |
+
+</details>
+
+<details>
+<summary>Build identity and reproducibility</summary>
+
+| Component | Fixed identity |
+| --- | --- |
+| EDTA | 2.3.5, commit `1863b320bd4a219ed21249fa1e7a2ed9b0446487` |
+| Source archive SHA256 | `cfad52c16656c28384e15ce7e2ed667fff7433efca90e6c4ccefd82b55ae0b3e` |
+| Base | `mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f05c61368306abfdc8939c1198` |
+| Dependencies | `docker/locks/linux-64.lock`: explicit artifact URLs and SHA256 |
+| Main runtimes | Python 3.12.16, R 4.5.3, PyTorch 2.11.0 CPU, Keras 3.14.1 |
+| Core tools | TIR-Learner 4.07, RepeatMasker 4.2.3, RepeatModeler 2.0.8, LTR_retriever 3.0.5 |
+| Container | `ghcr.io/taffish/edta:2.3.5-r1` |
+
+Build from the repository root with `docker build -f docker/Dockerfile .`.
+The canonical GitHub Action is copied unchanged from a fresh `taf new` scaffold.
+The Dockerfile uses only lightweight installation/identity checks. Annotation,
+model inference, evaluation and plotting are runtime acceptance tests.
+
+Pinned hashes detect changed content, but do not guarantee that external
+GitHub/Conda artifacts remain downloadable forever. The Dockerfile frontend
+uses a moving major tag. Rebuilding later may fail if an artifact disappears;
+the image is not a permanent offline or bit-identical rebuild promise.
+On a failed fetch, distinguish a network/TLS failure from a missing artifact or
+changed/truncated content. An original artifact may only be restored from a
+trusted copy matching its recorded hash. New artifacts require provenance and
+license review plus fresh validation; do not bypass checks or blindly refresh
+the dependency lock.
+
+Installed package identities, bundled-resource hashes and the explicit
+development-file removal list are under `/usr/local/share/taffish/edta/`.
+Dependency notices/recipes are retained under
+`/usr/share/licenses/edta-dependencies/`. Models, CPU libraries, R/Java,
+BLAST/RepeatMasker and reference data account for most runtime size.
+The validated amd64 image is 5,252,138,675 bytes (about 5.25 GB, Docker's
+uncompressed accounting); the local SIF is 1,725,997,056 bytes. The dependency
+prefix occupies about 4.9 GiB, the official EDTA tree 89 MiB and dependency
+notices 45 MiB. The package cache is about 72 KiB. These are measured candidate
+sizes, not peak build or analysis workspace requirements.
+
+</details>
+
+<details>
+<summary>Validation scope</summary>
+
+The current linux/amd64 candidate was built and tested natively on Linux with
+Docker, Podman and an actual read-only Apptainer SIF. Acceptance covers all
+manifest checks (including Docker/Podman read-only-root runs), the real frozen
+wrapper, ordinary-user output ownership, read-only shared inputs, local model
+inference, fresh MAKER annotation, non-MAKER resume, evaluation and native plots.
+The upstream Sankey HTML was opened directly in a browser and its two PDFs were
+visually checked. Tests use the official tiny fixture and synthetic evaluation
+rows; they are software checks, not scientific or production-scale validation.
+The independent multi-genome panEDTA workflow was not run end-to-end; its
+original script and dependencies remain available, with its help entry tested.
+Published CI/GHCR/Index identities must be checked separately after publication.
+
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: GPL-3.0-only.
+
+### Backends and shared references
 
 The supported image platform remains **linux/amd64**. Docker and Podman receive
 `--platform linux/amd64` from the thin wrapper. ARM hosts may use engine
@@ -172,74 +301,7 @@ before running. This app does not download external databases or licensed
 Repbase data. To update shared references, publish a new versioned directory
 instead of replacing an in-use tree.
 
-## Changes from 2.3.0-r2
-
-- Official 2.3.5 source replaces the old 2.3.0 BioContainers image. Scientific
-  source files remain byte-identical to the fixed official archive.
-- TIR-Learner 4.07 uses the bundled CPU model and `grfmite-rs`; the old
-  `grf-main` interface is no longer advertised.
-- `lib-test.py` replaces `lib-test.pl`; consult its new long-option help.
-- Annotation evaluation defaults to 1 when annotation is requested.
-  MAKER masking now defaults to 0; explicitly request `--maker 1`.
-- Rice 7.0.1/MTEC2026 references and native Sankey/heatmap/spider plotting
-  are included. EDTA's optional `install_ProcessRepeats.sh` patch is not applied.
-- This remains a runtime image. Compilers, development sysroots and static
-  archives pulled in by R packaging are removed after notices are retained;
-  compiling new R/Python extensions in the image is not supported.
-
-## Build identity and reproducibility
-
-| Component | Fixed identity |
-| --- | --- |
-| EDTA | 2.3.5, commit `1863b320bd4a219ed21249fa1e7a2ed9b0446487` |
-| Source archive SHA256 | `cfad52c16656c28384e15ce7e2ed667fff7433efca90e6c4ccefd82b55ae0b3e` |
-| Base | `mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f05c61368306abfdc8939c1198` |
-| Dependencies | `docker/locks/linux-64.lock`: explicit artifact URLs and SHA256 |
-| Main runtimes | Python 3.12.16, R 4.5.3, PyTorch 2.11.0 CPU, Keras 3.14.1 |
-| Core tools | TIR-Learner 4.07, RepeatMasker 4.2.3, RepeatModeler 2.0.8, LTR_retriever 3.0.5 |
-| Container | `ghcr.io/taffish/edta:2.3.5-r1` |
-
-Build from the repository root with `docker build -f docker/Dockerfile .`.
-The canonical GitHub Action is copied unchanged from a fresh `taf new` scaffold.
-The Dockerfile uses only lightweight installation/identity checks. Annotation,
-model inference, evaluation and plotting are runtime acceptance tests.
-
-Pinned hashes detect changed content, but do not guarantee that external
-GitHub/Conda artifacts remain downloadable forever. The Dockerfile frontend
-uses a moving major tag. Rebuilding later may fail if an artifact disappears;
-the image is not a permanent offline or bit-identical rebuild promise.
-On a failed fetch, distinguish a network/TLS failure from a missing artifact or
-changed/truncated content. An original artifact may only be restored from a
-trusted copy matching its recorded hash. New artifacts require provenance and
-license review plus fresh validation; do not bypass checks or blindly refresh
-the dependency lock.
-
-Installed package identities, bundled-resource hashes and the explicit
-development-file removal list are under `/usr/local/share/taffish/edta/`.
-Dependency notices/recipes are retained under
-`/usr/share/licenses/edta-dependencies/`. Models, CPU libraries, R/Java,
-BLAST/RepeatMasker and reference data account for most runtime size.
-The validated amd64 image is 5,252,138,675 bytes (about 5.25 GB, Docker's
-uncompressed accounting); the local SIF is 1,725,997,056 bytes. The dependency
-prefix occupies about 4.9 GiB, the official EDTA tree 89 MiB and dependency
-notices 45 MiB. The package cache is about 72 KiB. These are measured candidate
-sizes, not peak build or analysis workspace requirements.
-
-## Validation scope
-
-The current linux/amd64 candidate was built and tested natively on Linux with
-Docker, Podman and an actual read-only Apptainer SIF. Acceptance covers all
-manifest checks (including Docker/Podman read-only-root runs), the real frozen
-wrapper, ordinary-user output ownership, read-only shared inputs, local model
-inference, fresh MAKER annotation, non-MAKER resume, evaluation and native plots.
-The upstream Sankey HTML was opened directly in a browser and its two PDFs were
-visually checked. Tests use the official tiny fixture and synthetic evaluation
-rows; they are software checks, not scientific or production-scale validation.
-The independent multi-genome panEDTA workflow was not run end-to-end; its
-original script and dependencies remain available, with its help entry tested.
-Published CI/GHCR/Index identities must be checked separately after publication.
-
-## Licenses and citations
+### Licenses and citations
 
 The TAFFISH wrapper is Apache-2.0 ([LICENSE](LICENSE)); EDTA's official source is
 GPL-3.0-only. Dependency and data licenses are distinct from the wrapper license:
@@ -268,3 +330,7 @@ Also cite the underlying tools and data used in your analysis.
 - [Upstream usage/wiki](https://github.com/oushujun/EDTA/wiki)
 - [RepeatMasker libraries](https://repeatmasker.org/libraries/)
 - [UniProt terms](https://www.uniprot.org/help/license)
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
