@@ -8,6 +8,16 @@ EDTA builds transposable element libraries and annotates repeats in genome assem
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**EDTA 2.3.5** includes fixed reference data and CPU models for Linux amd64. Select scripts by name after the launcher.
+
+- **Annotation and library tools** include `EDTA.pl`, `EDTA_raw.pl`, `EDTA_processK.pl` and the multi-genome script `panEDTA.sh`.
+- **Comparison and plotting** use `lib-test.py` and `TE_sankey_plotter.py`. The comparison script can write a genome index.
+- Bundled repeat tools include `RepeatMasker`, `RepeatModeler`, `LTR_retriever`, `TIR-Learner` and `TEsorter`.
+
+**MAKER warning.** Resuming with `--maker 1` and the default `--overwrite 0` can silently replace the MAKER mask. Use a fresh project directory for MAKER output.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
