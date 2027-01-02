@@ -8,7 +8,7 @@ EDTA is developed by the [EDTA project](https://github.com/oushujun/EDTA). [TAFF
 
 **TAFFISH Tool** · `edta` · `2.3.5-r1`
 
-📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/edta/2.3.5-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/edta/2.3.5-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/edta) and [GHCR](https://github.com/taffish/edta/pkgs/container/edta).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
